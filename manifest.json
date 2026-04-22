@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Cota IA SSW",
+  "version": "1.0",
+  "description": "Automação de cotação SSW com IA",
+
+  "permissions": ["activeTab", "scripting"],
+
+  "host_permissions": [
+    "*://sistema.ssw.inf.br/*",
+    "file:///*"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": [
+        "*://sistema.ssw.inf.br/*",
+        "file:///*"
+      ],
+      "js": ["motor.js", "content.js"]
+    }
+  ]
+}

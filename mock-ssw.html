@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Mock SSW - Cotação</title>
+</head>
+
+<body>
+
+<h2>🚀 Simulador SSW</h2>
+
+<label>CNPJ Pagador</label>
+<input id="cgc_pag"><br><br>
+
+<label>Frete (1-CIF, 2-FOB)</label>
+<input name="tp_frete"><br><br>
+
+<label>CEP Origem</label>
+<input name="cep_ori"><br><br>
+
+<label>CEP Destino</label>
+<input name="cep_des"><br><br>
+
+<label>CNPJ Remetente</label>
+<input id="cgc_remet"><br><br>
+
+<label>CNPJ Destinatário</label>
+<input id="cgc_dest"><br><br>
+
+<label>Peso</label>
+<input name="peso"><br><br>
+
+<label>Volumes</label>
+<input name="qtde_vol"><br><br>
+
+<label>Valor da NF</label>
+<input name="vlr_merc"><br><br>
+
+<label>Cubagem</label>
+<input name="cubagem"><br><br>
+
+<label>Observação</label>
+<input name="observacao"><br><br>
+
+<script>
+
+// =========================
+// UTILS
+// =========================
+function limpar(v) {
+    return (v || "").toString().replace(/\D/g, "");
+}
+
+function num(v) {
+    return parseFloat((v || "").toString().replace(",", ".")) || 0;
+}
+
+// =========================
+// SET (SIMULA SSW REAL)
+// =========================
+function set(el, val) {
+    if (!el) return;
+
+    el.focus();
+    el.value = "";
+
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+
+    setTimeout(() => {
+        el.value = val;
+
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        el.dispatchEvent(new Event("blur", { bubbles: true }));
+    }, 200);
+}
+
+// =========================
+// SIMULA COMPORTAMENTO SSW
+// =========================
+document.querySelector("[name='cep_ori']")
+    .addEventListener("change", () => {
+        console.log("🔎 SSW simulando busca de cidade (origem)");
+    });
+
+document.querySelector("[name='cep_des']")
+    .addEventListener("change", () => {
+        console.log("🔎 SSW simulando busca de cidade (destino)");
+    });
+
+// =========================
+// MOTOR DE PREENCHIMENTO
+// =========================
+function preencherCampos(dados) {
+
+    console.log("🚀 preenchendo mock...");
+
+    const tipo = (dados.tipo_frete || "").toUpperCase();
+    const frete = tipo.includes("FOB") ? "2" : "1";
+
+    const remet = limpar(dados.cnpj_remetente);
+    const dest = limpar(dados.cnpj_destinatario);
+    const pagador = frete === "1" ? remet : dest;
+
+    set(document.querySelector("#cgc_pag"), pagador);
+    set(document.querySelector("#cgc_remet"), remet);
+    set(document.querySelector("#cgc_dest"), dest);
+
+    set(document.querySelector("[name='cep_ori']"), limpar(dados.cep_origem));
+    set(document.querySelector("[name='cep_des']"), limpar(dados.cep_destino));
+
+    const peso = num(dados.peso);
+    const vol = num(dados.volumes);
+    const nf = num(dados.valor_nf);
+
+    set(document.querySelector("[name='peso']"), peso);
+    set(document.querySelector("[name='qtde_vol']"), vol);
+    set(document.querySelector("[name='vlr_merc']"), nf);
+
+    // cubagem transporte
+    const alt = num(dados.altura) / 100;
+    const lar = num(dados.largura) / 100;
+    const comp = num(dados.comprimento) / 100;
+
+    const cubagem = alt * lar * comp * vol;
+
+    if (cubagem > 0) {
+        set(document.querySelector("[name='cubagem']"), cubagem.toFixed(3));
+    }
+
+    // observação
+    if (alt && lar && comp) {
+        const obs = `${vol}v x ${alt.toFixed(2)} x ${lar.toFixed(2)} x ${comp.toFixed(2)}`;
+        set(document.querySelector("[name='observacao']"), obs);
+    }
+
+    console.log("✅ mock preenchido");
+}
+
+// =========================
+// TESTE AUTOMÁTICO
+// =========================
+const dadosFake = {
+  cnpj_remetente: "12345678000199",
+  cnpj_destinatario: "99887766000155",
+  cep_origem: "86000000",
+  cep_destino: "20000000",
+  valor_nf: "1500",
+  peso: "120",
+  volumes: "3",
+  altura: "50",
+  largura: "40",
+  comprimento: "60",
+  tipo_frete: "CIF"
+};
+
+preencherCampos(dadosFake);
+
+</script>
+
+</body>
+</html>
